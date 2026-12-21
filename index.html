@@ -93,7 +93,7 @@ button {
 
 <div id="admin">
   <h2>Preparar a brincadeira</h2>
-  <p>Gere os 10 links individuais para os participantes.</p>
+  <p>Gere os 6 links individuais para os participantes.</p>
   <button onclick="gerar()">Sortear e gerar links</button>
   <div id="links"></div>
 </div>
@@ -144,18 +144,70 @@ function embaralhar(lista) {
 
 // Gerar links individuais em corrente
 function gerar() {
-  const sorteio = embaralhar(
-    pares.map((par, indice) => ({
-      codigo: String(indice + 1).padStart(2, "0"),
-      pergunta: par[0],
-      resposta: par[1]
-    }))
-  );
 
-  const base = location.origin + location.pathname;
-  const area = document.getElementById("links");
+const sorteio = embaralhar(pares).slice(0, 6);
 
-  area.innerHTML = "<h3>Links individuais</h3>";
+const base = location.origin + location.pathname;
+
+const area = document.getElementById("links");
+
+area.innerHTML = "<h3>Links individuais</h3>";
+
+sorteio.forEach((par, i) => {
+
+const anterior = (i + sorteio.length - 1) % sorteio.length;
+
+const dados = {
+
+numero: i + 1,
+
+pergunta: par[0],
+
+resposta: sorteio[anterior][1]
+
+};
+
+const codigo = btoa(unescape(encodeURIComponent(JSON.stringify(dados))));
+
+const url = base + "?p=" + encodeURIComponent(codigo);
+
+const bloco = document.createElement("div");
+
+bloco.className = "link";
+
+const titulo = document.createElement("strong");
+
+titulo.textContent = "Participante " + (i + 1);
+
+const endereco = document.createElement("p");
+
+endereco.textContent = url;
+
+const botao = document.createElement("button");
+
+botao.textContent = "Copiar link";
+
+botao.onclick = () => {
+
+navigator.clipboard.writeText(url)
+
+.then(() => alert("Link copiado! Envie ao participante."));
+
+};
+
+bloco.append(titulo, endereco, botao);
+
+area.appendChild(bloco);
+
+});
+
+const aviso = document.createElement("p");
+
+aviso.textContent = "Sorteio concluído! Guarde os 6 links e não gere outro sorteio.";
+
+area.appendChild(aviso);
+
+}
 
   sorteio.forEach((par, i) => {
 
