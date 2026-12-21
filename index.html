@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -6,7 +7,9 @@
 <title>Amigo Secreto de Chocolate 🍫</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   font-family: Arial, sans-serif;
@@ -17,7 +20,9 @@ body {
   margin: 0;
 }
 
-h1 { color: #75452e; }
+h1 {
+  color: #75452e;
+}
 
 button {
   background: #75452e;
@@ -80,9 +85,13 @@ button {
   max-width: 420px;
 }
 
-.link p { font-size: 13px; }
+.link p {
+  font-size: 13px;
+}
 
-[hidden] { display: none !important; }
+[hidden] {
+  display: none !important;
+}
 </style>
 </head>
 
@@ -117,7 +126,7 @@ button {
 
 <script>
 
-  // 10 pares de perguntas e respostas
+// 10 pares cadastrados
 const pares = [
   ["Sou um café sem açúcar!", "Sou o açúcar do seu café!"],
   ["Sou uma pipoca sem manteiga!", "Sou a manteiga da sua pipoca!"],
@@ -130,7 +139,8 @@ const pares = [
   ["Sou uma árvore sem folhas!", "Sou a folha da sua árvore!"],
   ["Sou um presente sem laço!", "Sou o laço do seu presente!"]
 ];
-// Embaralhar os pares sem alterar seus códigos originais
+
+// Embaralhar os pares
 function embaralhar(lista) {
   const copia = [...lista];
 
@@ -142,77 +152,26 @@ function embaralhar(lista) {
   return copia;
 }
 
-// Gerar links individuais em corrente
+// Gerar 6 links individuais
 function gerar() {
 
-const sorteio = embaralhar(pares).slice(0, 6);
+  // Seleciona 6 pares diferentes entre os 10
+  const sorteio = embaralhar(
+    pares.map((par, i) => ({
+      pergunta: par[0],
+      resposta: par[1],
+      codigo: String(i + 1).padStart(2, "0")
+    }))
+  ).slice(0, 6);
 
-const base = location.origin + location.pathname;
+  const base = location.origin + location.pathname;
+  const area = document.getElementById("links");
 
-const area = document.getElementById("links");
-
-area.innerHTML = "<h3>Links individuais</h3>";
-
-sorteio.forEach((par, i) => {
-
-const anterior = (i + sorteio.length - 1) % sorteio.length;
-
-const dados = {
-
-numero: i + 1,
-
-pergunta: par[0],
-
-resposta: sorteio[anterior][1]
-
-};
-
-const codigo = btoa(unescape(encodeURIComponent(JSON.stringify(dados))));
-
-const url = base + "?p=" + encodeURIComponent(codigo);
-
-const bloco = document.createElement("div");
-
-bloco.className = "link";
-
-const titulo = document.createElement("strong");
-
-titulo.textContent = "Participante " + (i + 1);
-
-const endereco = document.createElement("p");
-
-endereco.textContent = url;
-
-const botao = document.createElement("button");
-
-botao.textContent = "Copiar link";
-
-botao.onclick = () => {
-
-navigator.clipboard.writeText(url)
-
-.then(() => alert("Link copiado! Envie ao participante."));
-
-};
-
-bloco.append(titulo, endereco, botao);
-
-area.appendChild(bloco);
-
-});
-
-const aviso = document.createElement("p");
-
-aviso.textContent = "Sorteio concluído! Guarde os 6 links e não gere outro sorteio.";
-
-area.appendChild(aviso);
-
-}
+  area.innerHTML = "<h3>Links individuais</h3>";
 
   sorteio.forEach((par, i) => {
 
-    // A resposta pertence à pergunta do participante anterior.
-    // Assim, quem encontra a resposta continua a corrente.
+    // Resposta correspondente à pergunta do participante anterior
     const anterior = (i + sorteio.length - 1) % sorteio.length;
     const parResposta = sorteio[anterior];
 
@@ -256,7 +215,7 @@ area.appendChild(aviso);
 
   const aviso = document.createElement("p");
   aviso.textContent =
-    "Sorteio concluído! Guarde os 10 links. Não gere outro sorteio.";
+    "Sorteio concluído! Guarde os 6 links. Não gere outro sorteio.";
   area.appendChild(aviso);
 }
 
@@ -303,5 +262,6 @@ if (parametro) {
 }
 
 </script>
+
 </body>
 </html>
