@@ -1,30 +1,24 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amigo Secreto de Chocolate</title>
+<title>Amigo Secreto de Chocolate 🍫</title>
+
 <style>
+* { box-sizing: border-box; }
+
 body {
   font-family: Arial, sans-serif;
   background: #fff8ef;
   color: #49352b;
   text-align: center;
   padding: 20px;
+  margin: 0;
 }
+
 h1 { color: #75452e; }
-.card {
-  padding: 25px;
-  margin: 18px auto;
-  border-radius: 18px;
-  max-width: 360px;
-  box-shadow: 0 3px 10px #0002;
-}
-.blue { background: #d9efff; border: 2px solid #82c7f4; }
-.pink { background: #ffe0eb; border: 2px solid #efa4bd; }
-.card h2 { margin-top: 0; }
-.card p { font-size: 21px; font-weight: bold; }
+
 button {
   background: #75452e;
   color: white;
@@ -33,85 +27,154 @@ button {
   padding: 14px 18px;
   margin: 8px;
   font-size: 16px;
+  cursor: pointer;
 }
+
+.card {
+  position: relative;
+  padding: 28px 22px 38px;
+  margin: 18px auto;
+  border-radius: 18px;
+  max-width: 360px;
+  min-height: 145px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px #0002;
+}
+
+.blue {
+  background: #dceefa;
+  border: 2px solid #82c7f4;
+  color: #183b62;
+}
+
+.pink {
+  background: #f9e1ec;
+  border: 2px solid #efa4bd;
+  color: #702747;
+}
+
+.card p {
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.codigo {
+  position: absolute;
+  right: 13px;
+  bottom: 10px;
+  font-size: 12px;
+  font-weight: bold;
+  opacity: .75;
+}
+
 .link {
   background: white;
   padding: 12px;
   margin: 10px auto;
   border-radius: 10px;
   overflow-wrap: anywhere;
-  max-width: 400px;
+  max-width: 420px;
 }
-small { color: #775f50; }
+
+.link p { font-size: 13px; }
+
+[hidden] { display: none !important; }
 </style>
 </head>
+
 <body>
 
-<h1>🍫 Amigo Secreto de Chocolate 🍫</h1>
+<h1>Amigo Secreto de Chocolate 🍫</h1>
 <p>Uma brincadeira de carinho, alegria e amizade!</p>
 
 <div id="admin">
-<h2>Preparar a brincadeira</h2>
-<p>Gere os 10 links individuais para os participantes.</p>
-<button onclick="gerar()">Sortear e gerar links</button>
-<div id="links"></div>
+  <h2>Preparar a brincadeira</h2>
+  <p>Gere os 10 links individuais para os participantes.</p>
+  <button onclick="gerar()">Sortear e gerar links</button>
+  <div id="links"></div>
 </div>
 
 <div id="participante" hidden>
-<h2>Seu cartão chegou! ❤️</h2>
-<p>Leia seu cartão azul e descubra quem tem a resposta.</p>
+  <h2>Seu cartão chegou! ❤️</h2>
+  <p>Leia seu cartão azul e descubra quem tem a resposta.</p>
 
-<div class="card blue">
-<h2>🔵 SUA PERGUNTA</h2>
-<p id="pergunta"></p>
-</div>
+  <div class="card blue">
+    <p id="pergunta"></p>
+    <span class="codigo" id="codigoPergunta"></span>
+  </div>
 
-<div class="card pink">
-<h2>🩷 SUA RESPOSTA</h2>
-<p id="resposta"></p>
-</div>
+  <div class="card pink">
+    <p id="resposta"></p>
+    <span class="codigo" id="codigoResposta"></span>
+  </div>
 
-<p>Guarde seu segredo até a hora da brincadeira!</p>
+  <p>Guarde seu segredo até a hora da brincadeira!</p>
 </div>
 
 <script>
-const pares = [
-["O que guardamos no guarda-roupa?", "Roupa"],
-["O que adoça o café?", "Açúcar"],
-["O que fecha uma panela?", "Tampa"],
-["O que usamos para apontar o lápis?", "Apontador"],
-["O que floresce no jardim?", "Flor"],
-["O que encontramos nas páginas de um livro?", "História"],
-["O que colocamos sobre o bolo?", "Cobertura"],
-["O que passa pelo sapato?", "Cadarço"],
-["O que nasce de uma árvore?", "Fruto"],
-["O que brilha no céu durante a noite?", "Estrela"]
-];
 
+  // 10 pares de perguntas e respostas
+const pares = [
+  ["Sou um café sem açúcar!", "Sou o açúcar do seu café!"],
+  ["Sou uma pipoca sem manteiga!", "Sou a manteiga da sua pipoca!"],
+  ["Sou um sapato sem cadarço!", "Sou o cadarço do seu sapato!"],
+  ["Sou um bolo sem vela!", "Sou a vela do seu bolo!"],
+  ["Sou um celular sem carregador!", "Sou o carregador do seu celular!"],
+  ["Sou uma escova sem pasta!", "Sou a pasta da sua escova!"],
+  ["Sou uma cama sem travesseiro!", "Sou o travesseiro da sua cama!"],
+  ["Sou um sorvete sem casquinha!", "Sou a casquinha do seu sorvete!"],
+  ["Sou uma árvore sem folhas!", "Sou a folha da sua árvore!"],
+  ["Sou um presente sem laço!", "Sou o laço do seu presente!"]
+];
+// Embaralhar os pares sem alterar seus códigos originais
 function embaralhar(lista) {
-  let a = [...lista];
-  for (let i = a.length - 1; i > 0; i--) {
-    let j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+  const copia = [...lista];
+
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
   }
-  return a;
+
+  return copia;
 }
 
+// Gerar links individuais em corrente
 function gerar() {
-  const sorteio = embaralhar(pares);
+  const sorteio = embaralhar(
+    pares.map((par, indice) => ({
+      codigo: String(indice + 1).padStart(2, "0"),
+      pergunta: par[0],
+      resposta: par[1]
+    }))
+  );
+
   const base = location.origin + location.pathname;
   const area = document.getElementById("links");
+
   area.innerHTML = "<h3>Links individuais</h3>";
 
   sorteio.forEach((par, i) => {
-    const anterior = (i + 9) % 10;
+
+    // A resposta pertence à pergunta do participante anterior.
+    // Assim, quem encontra a resposta continua a corrente.
+    const anterior = (i + sorteio.length - 1) % sorteio.length;
+    const parResposta = sorteio[anterior];
+
     const dados = {
-      numero: i + 1,
-      pergunta: par[0],
-      resposta: sorteio[anterior][1]
+      pergunta: par.pergunta,
+      codigoPergunta: par.codigo,
+      resposta: parResposta.resposta,
+      codigoResposta: parResposta.codigo
     };
 
-    const codigo = btoa(unescape(encodeURIComponent(JSON.stringify(dados))));
+    const codigo = btoa(
+      unescape(encodeURIComponent(JSON.stringify(dados)))
+    );
+
     const url = base + "?p=" + encodeURIComponent(codigo);
 
     const bloco = document.createElement("div");
@@ -125,9 +188,14 @@ function gerar() {
 
     const botao = document.createElement("button");
     botao.textContent = "Copiar link";
-    botao.onclick = () => {
-      navigator.clipboard.writeText(url)
-        .then(() => alert("Link copiado! Envie ao participante."));
+
+    botao.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        alert("Link copiado! Envie ao participante.");
+      } catch (e) {
+        prompt("Copie este link:", url);
+      }
     };
 
     bloco.append(titulo, endereco, botao);
@@ -135,23 +203,53 @@ function gerar() {
   });
 
   const aviso = document.createElement("p");
-  aviso.textContent = "Sorteio concluído! Guarde os links e não gere outro sorteio.";
+  aviso.textContent =
+    "Sorteio concluído! Guarde os 10 links. Não gere outro sorteio.";
   area.appendChild(aviso);
 }
 
+// Mostrar os cartões do participante
 const parametro = new URLSearchParams(location.search).get("p");
 
 if (parametro) {
   try {
-    const dados = JSON.parse(decodeURIComponent(escape(atob(parametro))));
+    const dados = JSON.parse(
+      decodeURIComponent(escape(atob(parametro)))
+    );
+
+    if (
+      !dados.pergunta ||
+      !dados.resposta ||
+      !dados.codigoPergunta ||
+      !dados.codigoResposta
+    ) {
+      throw new Error("Dados incompletos");
+    }
+
     document.getElementById("admin").hidden = true;
     document.getElementById("participante").hidden = false;
-    document.getElementById("pergunta").textContent = dados.pergunta;
-    document.getElementById("resposta").textContent = dados.resposta;
-  } catch(e) {
-    document.body.innerHTML = "<h2>Link inválido. Peça um novo link à organização.</h2>";
+
+    document.getElementById("pergunta").textContent =
+      dados.pergunta;
+
+    document.getElementById("resposta").textContent =
+      dados.resposta;
+
+    document.getElementById("codigoPergunta").textContent =
+      dados.codigoPergunta;
+
+    document.getElementById("codigoResposta").textContent =
+      dados.codigoResposta;
+
+  } catch (e) {
+    document.getElementById("admin").hidden = true;
+    document.getElementById("participante").hidden = false;
+
+    document.getElementById("participante").innerHTML =
+      "<h2>Link inválido ou incompleto.</h2><p>Peça um novo link à organização.</p>";
   }
 }
+
 </script>
 </body>
 </html>
